@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Registrar Online Request System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-mark" src="fabinhas-logo.webp" alt="FABINHS logo">
+      <div>
+        <strong>FABINHS REGISTRAR</strong>
+        <span>Student Document Services</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="adminToggle" class="admin-button" type="button">Admin Portal</button>
+      <button id="adminLogout" class="header-button" type="button" hidden>Logout</button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <aside class="sidebar">
+      <nav>
+        <button class="nav-item active" data-view="student" type="button">
+          <span>Student Portal</span>
+        </button>
+      </nav>
+      <div class="help-card">
+        <strong>Need help?</strong>
+        <p>registrar@school.edu</p>
+        <p>Mon-Fri, 8:00 AM-5:00 PM</p>
+      </div>
+    </aside>
+
+    <section class="content">
+      <div id="studentView" class="view active">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">Student Portal</p>
+            <h1>Request a document</h1>
+          </div>
+        </div>
+
+        <div class="student-grid">
+          <form id="requestForm" class="card form-card">
+            <h2>New request</h2>
+            <div class="form-grid">
+              <label>
+                Complete Name
+                <input name="fullName" type="text" required placeholder="Juan Dela Cruz">
+              </label>
+              <label>
+                Student ID Number
+                <input name="studentId" type="text" placeholder="2024-0001">
+              </label>
+              <label>
+                Date of Birth
+                <input name="dateOfBirth" type="date" required>
+              </label>
+              <label>
+                <div>Course / Strand <span>(Optional)</span></div>
+                <input name="courseStrand" type="text" placeholder="e.g., STEM, ABM, ICT">
+              </label>
+              <label>
+                <div>School Year Last Attended <span>(Optional)</span></div>
+                <input name="lastSchoolYear" type="text" placeholder="e.g., 2023-2024">
+              </label>
+              <label>
+                <div>Year Graduated <span>(Optional)</span></div>
+                <input name="yearGraduated" type="number" min="1950" max="2100" placeholder="e.g., 2024">
+              </label>
+              <label>
+                Contact Number
+                <input name="contactNumber" type="tel" required placeholder="09XXXXXXXXX">
+              </label>
+              <label>
+                Email Address
+                <input name="email" type="email" required placeholder="student@example.edu">
+              </label>
+              <label>
+                Document type
+                <select name="documentType" required>
+                  <option value="">Select document</option>
+                  <option>Certificate of Grades</option>
+                  <option>Good Moral Certificate</option>
+                  <option>Transcript of Records</option>
+                </select>
+              </label>
+              <label>
+                Purpose
+                <select name="purpose" required>
+                  <option value="">Select purpose</option>
+                  <option>Employment</option>
+                  <option>Further Studies</option>
+                  <option>Transfer</option>
+                  <option>Scholarship</option>
+                  <option>Personal Record</option>
+                </select>
+              </label>
+              <label>
+                Copies
+                <input name="copies" type="number" min="1" max="10" value="1" required>
+              </label>
+              <label class="full-width">
+                Notes <span>(optional)</span>
+                <textarea name="notes" rows="3" placeholder="Add any special instructions"></textarea>
+              </label>
+            </div>
+
+            <button class="primary-button" type="submit">Submit request</button>
+          </form>
+
+          <div class="side-column">
+            <section class="card">
+              <h2>My requests</h2>
+              <p class="request-lookup-help">Enter the request number shown after you submit a request.</p>
+              <div id="requestConfirmation" class="request-confirmation" role="status" hidden>
+                <strong>You submitted your request!</strong>
+                <p>Use this code to view your request:</p>
+                <code id="requestConfirmationCode" class="request-code"></code>
+              </div>
+              <form id="requestLookupForm" class="request-lookup">
+                <label for="requestLookupCode">Request number</label>
+                <input id="requestLookupCode" type="text" required placeholder="e.g., REG-2026-0001" autocomplete="off">
+                <button class="primary-button" type="submit">View request</button>
+              </form>
+              <div id="studentRequests" class="request-list" aria-live="polite"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <div id="registrarView" class="view">
+        <div class="page-heading">
+          <div>
+            <p id="adminEyebrow" class="eyebrow">Admin Dashboard</p>
+            <h1 id="adminTitle">Student Requests</h1>
+          </div>
+        </div>
+        <div class="admin-tabs" aria-label="Admin sections">
+          <button class="admin-tab active" data-admin-view="studentRequests" type="button">Student Requests</button>
+          <button class="admin-tab" data-admin-view="manageRequests" type="button">Manage Requests</button>
+          <button class="admin-tab" data-admin-view="studentRecords" type="button">Student Records</button>
+          <button class="admin-tab" data-admin-view="reports" type="button">Reports</button>
+        </div>
+
+        <section class="stats-grid">
+          <div class="stat-card"><span>Pending</span><strong id="pendingCount">0</strong></div>
+          <div class="stat-card"><span>Processing</span><strong id="processingCount">0</strong></div>
+          <div class="stat-card"><span>Ready</span><strong id="readyCount">0</strong></div>
+          <div class="stat-card"><span>Released</span><strong id="releasedCount">0</strong></div>
+        </section>
+
+        <section class="card table-card">
+          <h2 id="printReportHeading" class="print-report-heading">Registrar Report</h2>
+          <div class="table-toolbar">
+            <input id="requestSearch" type="search" placeholder="Search name, ID, or request number">
+            <select id="statusFilter" aria-label="Filter request status">
+              <option value="All">All statuses</option>
+              <option>Pending</option>
+              <option>Processing</option>
+              <option>Ready for Pickup</option>
+              <option>Released</option>
+              <option>Cancelled</option>
+            </select>
+            <div id="reportControls" class="report-controls" hidden>
+              <select id="reportPeriod" aria-label="Report period">
+                <option value="month">Per Month</option>
+                <option value="year">Per Year</option>
+              </select>
+              <input id="reportMonth" type="month" aria-label="Report month">
+              <input id="reportYear" type="number" min="2000" max="2100" aria-label="Report year" hidden>
+              <button id="printReport" class="primary-button print-button" type="button">Print Report</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead id="requestTableHead">
+                <tr>
+                  <th>Request</th>
+                  <th>Student</th>
+                  <th>Document</th>
+                  <th>Pickup</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="requestTable"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <div id="requestSuccessModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="requestSuccessTitle" hidden>
+    <div class="modal-card request-success-card">
+      <p class="eyebrow">Request submitted</p>
+      <h2 id="requestSuccessTitle">Your request was submitted successfully</h2>
+      <p>Use this code to view your request later:</p>
+      <code id="requestSuccessCode" class="request-code"></code>
+      <p>We'll send your schedule to your Gmail so you know when you can get it.</p>
+      <button id="closeRequestSuccess" class="primary-button" type="button">Continue</button>
+    </div>
+  </div>
+
+  <div id="adminLoginModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminLoginTitle" hidden>
+    <form id="adminLoginForm" class="modal-card">
+      <button id="closeAdminLogin" class="modal-close" type="button" aria-label="Close">&times;</button>
+      <p class="eyebrow">Secure Access</p>
+      <h2 id="adminLoginTitle">Admin Login</h2>
+      <label>
+        Username
+        <input id="adminUsername" name="username" type="text" autocomplete="username" required placeholder="Enter username">
+      </label>
+      <label>
+        Password
+        <input id="adminPassword" name="password" type="password" autocomplete="current-password" required placeholder="Enter password">
+      </label>
+      <p id="adminLoginError" class="form-error" role="alert"></p>
+      <button class="primary-button" type="submit">Login</button>
+      <button id="forgotPassword" class="text-button" type="button">Forgot password?</button>
+    </form>
+  </div>
+
+  <div id="forgotPasswordModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="forgotPasswordTitle" hidden>
+    <form id="forgotPasswordForm" class="modal-card">
+      <button id="closeForgotPassword" class="modal-close" type="button" aria-label="Close">&times;</button>
+      <p class="eyebrow">Account Recovery</p>
+      <h2 id="forgotPasswordTitle">Forgot Password</h2>
+      <label>
+        Admin username
+        <input id="recoveryUsername" name="recoveryUsername" type="text" autocomplete="username" required placeholder="Enter admin username">
+      </label>
+      <p id="recoveryMessage" class="form-message" role="status"></p>
+      <button class="primary-button" type="submit">Recover account</button>
+    </form>
+  </div>
+
+  <div id="logoutModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="logoutTitle" hidden>
+    <div class="modal-card logout-card">
+      <p class="eyebrow">Confirm Logout</p>
+      <h2 id="logoutTitle">Are you sure you want to log out?</h2>
+      <p class="logout-message">You will need to log in again to access the Admin Portal.</p>
+      <div class="modal-actions">
+        <button id="cancelLogout" class="secondary-button" type="button">Cancel</button>
+        <button id="confirmLogout" class="danger-button" type="button">Log out</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="cancelReasonModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cancelReasonTitle" hidden>
+    <form id="cancelReasonForm" class="modal-card cancel-reason-card">
+      <button id="closeCancelReason" class="modal-close" type="button" aria-label="Close">&times;</button>
+      <p class="eyebrow">Cancellation Reason</p>
+      <h2 id="cancelReasonTitle">Why was this request cancelled?</h2>
+      <p class="cancel-reason-description">This message will be shown to the student beside the cancelled status.</p>
+      <label>
+        Reason
+        <textarea id="cancelReason" name="cancelReason" rows="4" required placeholder="Enter the reason for cancellation"></textarea>
+      </label>
+      <p id="cancelReasonError" class="form-error" role="alert"></p>
+      <div class="modal-actions">
+        <button id="cancelReasonBack" class="secondary-button" type="button">Back</button>
+        <button class="danger-button" type="submit">Cancel request</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="reportPreviewModal" class="modal-backdrop report-preview-backdrop" role="dialog" aria-modal="true" aria-labelledby="reportPreviewTitle" hidden>
+    <section class="modal-card report-preview-card">
+      <button id="closeReportPreview" class="modal-close" type="button" aria-label="Close report preview">&times;</button>
+      <p class="eyebrow">Print Preview</p>
+      <h2 id="reportPreviewTitle">Released Records Report</h2>
+      <p id="reportPreviewPeriod" class="report-preview-period"></p>
+      <div id="reportPreviewContent" class="report-preview-content"></div>
+      <div class="modal-actions">
+        <button id="cancelReportPreview" class="secondary-button" type="button">Close</button>
+        <button id="confirmPrintReport" class="primary-button print-button" type="button">Print</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="welcomeModal" class="welcome-backdrop" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="welcome-card">
+      <img class="welcome-mark" src="fabinhas-logo.webp" alt="FABINHS logo">
+      <p class="eyebrow">FABINHS REGISTRAR</p>
+      <h1 id="welcomeTitle">Welcome to FABINHS Registrar</h1>
+      <p>Request, manage, schedule, and release student documents from one portal.</p>
+      <button id="continueWelcome" class="welcome-button" type="button">Continue</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
